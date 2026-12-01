@@ -37,3 +37,6 @@ __pycache__/
 
 # Coverage reports (CI)
 /build
+
+# Demo submission files (php artisan demo:files)
+/demo-uploads

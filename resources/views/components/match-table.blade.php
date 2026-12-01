@@ -1,4 +1,4 @@
-{{-- Top 5 similarity matches. Scores are sample until TF-IDF screening runs (Sprint 4). --}}
+{{-- Top 5 similarity matches from TF-IDF and cosine similarity (CLAUDE.md §7 M5). --}}
 @props(['matches', 'selectUrl' => null, 'selected' => null])
 <div class="tbl">
     <table>

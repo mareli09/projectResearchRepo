@@ -4,6 +4,7 @@ Web-Based Research Repository System with Data Analytics and Visualization Using
 
 - Build guide: [CLAUDE.md](CLAUDE.md). The revised manuscript takes priority over it.
 - Clickable prototype (screens, wording, colors; sample data only): [prototype/index.html](prototype/index.html)
+- **New here? Start with [SETUP-GUIDE.md](SETUP-GUIDE.md):** local setup on Windows, demo accounts, and a walkthrough of one submission.
 
 ## Status
 
