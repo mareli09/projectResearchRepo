@@ -10,4 +10,10 @@ export default defineConfig({
         }),
         tailwindcss(),
     ],
+    // IPv4 on purpose: Node may bind "localhost" to [::1], and a Content Security Policy cannot
+    // name an IPv6 address, so the browser would block every style and script from `npm run dev`.
+    server: {
+        host: '127.0.0.1',
+        port: 5173,
+    },
 });

@@ -340,7 +340,7 @@ That is one complete transaction.
 | "The analytics virtual environment is missing" | Do step 5 |
 | Screening stays at "Similarity screening is queued" | The queue or analytics service is not running (check the `composer dev` window), or the index was never built: run `php artisan repository:index` |
 | No Related studies on a study page | Same as above: the analytics service or the index |
-| Pages have no styling | Run `npm run build`, or check that `vite` is running in the `composer dev` window |
+| Pages have no design (plain text, Times New Roman font) | 1. Run only `composer dev`. Do not also run `php artisan serve`: `composer dev` already starts it.<br>2. If you stopped `composer dev`, delete the file `public\hot` (it tells pages to load styles from the stopped Vite server), or run `npm run build`.<br>3. Press Ctrl+F5 to reload without the browser cache. |
 | Excel import or export fails | Turn on `extension=gd` and `extension=zip` in `C:\xampp\php\php.ini` (step 1), then restart `composer dev` |
 | `py -3.11` not found | Install Python 3.11 from python.org |
 | Port 8000 already in use | Another program uses it. Close it, or stop the older `composer dev` window |
