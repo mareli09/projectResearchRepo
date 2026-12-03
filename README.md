@@ -133,7 +133,7 @@ These are set in `.env` and default to on, except SMS. Switch them off for the e
 - [x] Private `research` disk outside the web root
 - [x] Domain folders and service interfaces (analytics, LLM, SMS)
 - [x] Reference data, roles, settings and demo users (seeders)
-- [x] Design tokens (light/dark), self-hosted IBM Plex, first Blade components
+- [x] Design tokens (light/dark), self-hosted fonts (Urbanist on every page since the landing redesign, IBM Plex Mono for IDs), first Blade components
 - [x] Analytics service skeleton: HMAC check, preprocessing, `/health`
 - [x] Pest, pytest, Pint, Larastan, CI workflow
 - [ ] Remaining components: table, stepper, score bar, drawer, toast (file slot added in Sprint 2)

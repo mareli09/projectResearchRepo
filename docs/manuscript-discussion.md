@@ -566,6 +566,7 @@ These are choices made during development. Each should be stated in the methodol
 | 21 | Emerging keywords | Growth in share of studies, latest 2 years against the 3 years before, keywords on at least 3 recent studies | Shares are fair across years with different numbers of studies | State the definition under visual 7 |
 | 22 | Visual 3 | Colleges by research type; one college's programs by research type when a college or program is chosen | Programs differ per college, so one chart of every program would be unreadable | State under visual 3 |
 | 23 | Log retention | 5 years by default, 1 to 10 in Settings; older entries removed nightly, and the removal logged | RA 10173 asks that personal data be kept no longer than needed | **Confirm the period with the URDC and the DPO** |
+| 24 | Font | Urbanist on every page (text and page titles); IBM Plex Mono kept for IDs and scores | Developer's choice so the signed-in screens match the landing page | Update §15 of the design notes if the manuscript or prototype names IBM Plex |
 
 ---
 

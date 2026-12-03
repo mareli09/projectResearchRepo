@@ -8,11 +8,11 @@
     <title>You are offline · TUA Research Repository</title>
     <style>
         :root { color-scheme: light dark; }
-        body { margin: 0; min-height: 100vh; display: grid; place-items: center; font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        body { margin: 0; min-height: 100vh; display: grid; place-items: center; font-family: "Urbanist", system-ui, -apple-system, "Segoe UI", sans-serif;
                background: #f8f5ec; color: #0f2724; padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
         main { max-width: 420px; text-align: center; }
         .seal { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 16px; background: #1b4a42; color: #f8f5ec; font-weight: 700; letter-spacing: .02em; }
-        h1 { font-family: "IBM Plex Serif", Georgia, serif; font-weight: 600; font-size: 26px; margin: 18px 0 8px; }
+        h1 { font-family: "Urbanist", system-ui, sans-serif; font-weight: 600; font-size: 26px; margin: 18px 0 8px; }
         p { color: #5c6b66; line-height: 1.5; margin: 0 0 18px; }
         a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border-radius: 999px;
             background: #1b4a42; color: #fff; text-decoration: none; font-weight: 600; }

@@ -1,11 +1,7 @@
 @import 'tailwindcss';
 
-/* Self-hosted IBM Plex (CLAUDE.md §15) */
-@import '@fontsource/ibm-plex-sans/400.css';
-@import '@fontsource/ibm-plex-sans/500.css';
-@import '@fontsource/ibm-plex-sans/600.css';
-@import '@fontsource/ibm-plex-sans/700.css';
-@import '@fontsource/ibm-plex-serif/600.css';
+/* Self-hosted fonts. Urbanist (imported in landing.css) is the text and heading font on every page,
+   to match the landing page (developer's choice; CLAUDE.md §15 names IBM Plex). IBM Plex Mono stays for IDs and scores. */
 @import '@fontsource/ibm-plex-mono/400.css';
 @import '@fontsource/ibm-plex-mono/500.css';
 
@@ -55,8 +51,9 @@
 
 /* Expose tokens to Tailwind utilities: bg-surface, text-muted, border-line, text-accent, bg-ok-soft ... */
 @theme inline {
-    --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --font-serif: "IBM Plex Serif", Georgia, serif;
+    --font-sans: "Urbanist", system-ui, -apple-system, "Segoe UI", sans-serif;
+    /* Page titles use the same face as the landing page headings (Urbanist 600), not a serif. */
+    --font-serif: "Urbanist", system-ui, -apple-system, "Segoe UI", sans-serif;
     --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
 
     --color-bg: var(--bg);
@@ -92,11 +89,12 @@
     html { -webkit-text-size-adjust: 100%; }
     body {
         @apply bg-bg text-ink font-sans antialiased;
-        font-size: 14px;
+        /* Urbanist runs smaller than Plex at the same size, so the base is 15px. */
+        font-size: 15px;
         padding-left: env(safe-area-inset-left);
         padding-right: env(safe-area-inset-right);
     }
-    h1 { @apply font-serif font-semibold text-2xl leading-tight; }
+    h1 { @apply font-serif font-semibold text-2xl leading-tight; letter-spacing: -.015em; }
     h2 { @apply font-semibold text-base; }
     a { @apply text-accent; }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

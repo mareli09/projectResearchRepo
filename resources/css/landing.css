@@ -1,7 +1,7 @@
 /*
- * Public landing page theme (deep green + lime on cream), requested by the developer for the
- * landing page only. Scoped to .lp so the app screens keep the design tokens of CLAUDE.md §15.
- * Fixed palette: the landing page does not follow the user theme color or dark mode.
+ * Public landing page theme (deep green + lime on cream). The app screens use the same cream and
+ * green (app.css tokens) and the same Urbanist font, but through the shared tokens so they still
+ * follow the user's theme color and dark mode. Fixed palette here: the landing page does not.
  */
 @import '@fontsource/urbanist/400.css';
 @import '@fontsource/urbanist/500.css';
@@ -25,7 +25,7 @@
         --lp-line: #e2e5da;
         --lp-on-dark: #e9f1ee;
         --lp-on-dark-muted: #a9bdb7;
-        font-family: "Urbanist", "IBM Plex Sans", system-ui, sans-serif;
+        font-family: "Urbanist", system-ui, sans-serif;
         font-size: 16px;
         color: var(--lp-ink);
         background: var(--lp-cream);

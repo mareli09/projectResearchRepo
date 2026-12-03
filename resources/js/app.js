@@ -209,7 +209,7 @@ function drawChart(el) {
     if (phone && opt.legend) opt.legend = { ...opt.legend, top: 'auto', bottom: 0 }; // legends move below the chart (§16)
 
     const base = {
-        textStyle: { fontFamily: 'IBM Plex Sans, system-ui, sans-serif', color: tk('muted') },
+        textStyle: { fontFamily: 'Urbanist, system-ui, sans-serif', color: tk('muted') },
         color: chartPalette(),
         grid: { left: 8, right: 16, top: opt.legend && !phone ? 40 : 28, bottom: opt.legend && phone ? 40 : 8, containLabel: true },
         tooltip: { backgroundColor: tk('surface'), borderColor: tk('line'), textStyle: { color: tk('ink'), fontSize: 12 } },

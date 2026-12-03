@@ -106,7 +106,26 @@ php -r "echo bin2hex(random_bytes(32));"
 Leave everything else as it is. In particular:
 - `MAIL_MAILER=log`: emails are **not sent**. They are written to `storage/logs/laravel.log`, so you can read activation links and notices there.
 - `LLM_ENABLED=false`: the "Suggest from title and abstract" button uses the built-in fallback (top terms). No API key is needed.
+  To use real LLM suggestions instead, see "Turning on the LLM (optional)" below.
 - `DB_USERNAME=root` and `DB_PASSWORD=` (empty) match a fresh XAMPP.
+
+### Turning on the LLM (optional)
+
+The OpenAI API key goes **only in the `.env` file** in the project folder, never in code, Git or a chat. Open `.env` and change these lines:
+
+```
+LLM_ENABLED=true
+LLM_PROVIDER=openai
+LLM_API_KEY=sk-...your key...
+LLM_MODEL=gpt-4o-mini
+```
+
+Then run `php artisan config:clear` and restart `composer dev`. To check it worked, sign in as the System administrator and open **Services and security**. The LLM panel should say **Turned on**; click **Test connection** (it sends a fixed sample text, not repository data). If the key is wrong or OpenAI does not answer within 8 seconds, the page shows "Suggestions unavailable, showing top terms" and the app keeps working.
+
+- The key stays on the server and is never sent to the browser. Only the title, abstract, keywords and cluster terms go to OpenAI.
+- The System administrator can still switch suggestions off in **System settings** without touching `.env`.
+- `.env` is not in Git. **If you share this folder, delete your key from `.env` first**, or leave `.env` out (see section 2).
+- Before real use at TUA, the Data Privacy Officer must approve the service. Put the approval date in `LLM_DPO_APPROVED_ON=`.
 
 ---
 
