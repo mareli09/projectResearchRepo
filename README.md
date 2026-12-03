@@ -355,7 +355,8 @@ The four-step workflow now works on the database (`app/Domain/Submissions/Workfl
 ## Settings, theme and schedule
 
 **System settings** (`/admin/settings`, System administrator):
-- **Six forms:** similarity thresholds, clustering schedule, LLM, files and abstracts, sessions and sign-in, and recovery channels.
+- **Seven forms:** similarity thresholds, clustering schedule, LLM, files and abstracts, sessions and sign-in, recovery channels, and activity log retention.
+- **Defaults and reset:** the defaults are the values in `config/tua.php` and `.env` (the seeder starts with them). Each form shows its defaults and a **Default** or **Changed** tag. A changed form gets **Reset to default**, and the top of the page offers **Reset all to default**; both ask for confirmation and are logged as "reset to default" with the old and new values. A reset keeps the LLM API key and the DPO approval date.
 - **Validation:** for example, the review threshold must be lower than the duplicate threshold. Errors show next to the field.
 - **Logging:** each saved change goes to the activity log as `setting`, with the old and new values. A save that changes nothing is not logged.
 - **Changes apply at once:**

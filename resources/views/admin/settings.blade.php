@@ -8,6 +8,18 @@
 <x-layouts.app title="System settings">
     <x-page-head eyebrow="M9 · Settings" title="System settings" lead="Changes apply at once. Every change is written to the activity log with the old and new values." />
 
+    @if ($changed !== [])
+        <div class="callout callout-gold flex flex-wrap items-center justify-between gap-3 mb-4">
+            <p>{{ count($changed) === 1 ? '1 section is' : count($changed).' sections are' }} changed from the default:
+                {{ implode(', ', array_map(fn ($g) => \App\Domain\Admin\SystemSettings::TITLES[$g], $changed)) }}.</p>
+            <form method="POST" action="{{ route('admin.settings.reset-all') }}" data-confirm="Put every section of System settings back to its default values? The LLM API key and the DPO approval date are kept. Each change is logged.">
+                @csrf<x-button type="submit">Reset all to default</x-button>
+            </form>
+        </div>
+    @else
+        <p class="small text-muted mb-4"><span class="pill pill-ok">Default</span> Every section uses its default values.</p>
+    @endif
+
     <div class="g2">
         <x-panel title="Similarity thresholds" id="thresholds">
             <form method="POST" action="{{ route('admin.settings.update', 'thresholds') }}" novalidate>
@@ -18,7 +30,7 @@
                 <div class="flex flex-col gap-1 mt-3" x-data="{ v: {{ $old('thresholds', 'review', $v['thresholds']['review']) }} }"><label for="th-sim" class="font-medium">Needs review at or above <b class="mono" x-text="Number(v).toFixed(2)"></b></label>
                     <input id="th-sim" name="review" type="range" min="0.3" max="0.8" step="0.01" x-model="v" aria-describedby="th-sim-err"></div>
                 @if ($m = $err('thresholds', 'review') ?: $err('thresholds', 'duplicate'))<p id="th-sim-err" class="field-error mt-1" role="alert">{{ $m }}</p>@endif
-                <div class="mt-3"><x-button type="submit" variant="primary">Save thresholds</x-button></div>
+                @include('admin.partials.settings-actions', ['group' => 'thresholds', 'label' => 'Save thresholds', 'class' => 'mt-3'])
             </form>
         </x-panel>
 
@@ -31,7 +43,7 @@
                     <input id="cs-n" name="after_new_records" type="number" min="0" class="{{ $in }}" value="{{ $old('schedule', 'after_new_records', $v['schedule']['after_new_records']) }}">
                     @if ($m = $err('schedule', 'after_new_records'))<p class="field-error" role="alert">{{ $m }}</p>@endif</div>
                 <p class="small text-muted">A scheduled check runs every night at 2:30 AM and queues a run when one is due. A new run still needs the URDC's confirmation before it is used.</p>
-                <div><x-button type="submit" variant="primary">Save schedule</x-button></div>
+                @include('admin.partials.settings-actions', ['group' => 'schedule', 'label' => 'Save schedule'])
             </form>
         </x-panel>
 
@@ -55,7 +67,7 @@
                         @if ($m = $err('llm', 'dpo_approved_on'))<p class="field-error" role="alert">{{ $m }}</p>@endif</div>
                 </div>
                 <p class="small text-muted">Fallback when off or unavailable: top TF-IDF terms.</p>
-                <div><x-button type="submit" variant="primary">Save LLM settings</x-button></div>
+                @include('admin.partials.settings-actions', ['group' => 'llm', 'label' => 'Save LLM settings'])
             </form>
 
             {{-- API key: write-only. Only its last 4 characters are ever shown; saving or removing it asks for the password. --}}
@@ -94,7 +106,7 @@
                         @if ($m = $err('files', 'abstract_word_limit'))<p class="field-error" role="alert">{{ $m }}</p>@endif</div>
                     <div class="full flex flex-col gap-1"><label for="fl-types" class="font-medium">Allowed types (per slot, read-only)</label><input id="fl-types" class="{{ $in }}" value="Word (.doc, .docx) for abstract and references · PDF for the others" disabled></div>
                 </div>
-                <div class="mt-3"><x-button type="submit" variant="primary">Save file settings</x-button></div>
+                @include('admin.partials.settings-actions', ['group' => 'files', 'label' => 'Save file settings', 'class' => 'mt-3'])
             </form>
         </x-panel>
 
@@ -108,7 +120,7 @@
                         @if ($m = $err('signin', 'login_max_attempts'))<p class="field-error" role="alert">{{ $m }}</p>@endif</div>
                     <div class="full flex flex-col gap-1"><label for="ss-dom" class="font-medium">Allowed email domain</label><input id="ss-dom" class="{{ $in }}" value="{{ config('tua.email_domain') }}" disabled></div>
                 </div>
-                <div class="mt-3"><x-button type="submit" variant="primary">Save sign-in settings</x-button></div>
+                @include('admin.partials.settings-actions', ['group' => 'signin', 'label' => 'Save sign-in settings', 'class' => 'mt-3'])
             </form>
         </x-panel>
 
@@ -121,7 +133,7 @@
                 <label class="flex items-center gap-2 min-h-11"><input type="checkbox" name="recovery_email" value="1" class="size-5" @checked($v['recovery']['recovery_email'] ?? false) @disabled(! $recoveryBuilt['recovery_email'])> Recovery email</label>
                 <label class="flex items-center gap-2 min-h-11"><input type="checkbox" name="sms" value="1" class="size-5" @checked($v['recovery']['sms'] ?? false) @disabled(! $recoveryBuilt['sms'])> Text message (SMS gateway)</label>
                 @if (! $recoveryBuilt['sms'])<p class="small text-muted">SMS is switched off in the server configuration (<span class="mono">RECOVERY_SMS_ENABLED=false</span>).</p>@endif
-                <div class="mt-2"><x-button type="submit" variant="primary">Save recovery channels</x-button></div>
+                @include('admin.partials.settings-actions', ['group' => 'recovery', 'label' => 'Save recovery channels', 'class' => 'mt-2'])
             </form>
         </x-panel>
 
@@ -132,8 +144,14 @@
                     <input id="rt-years" name="years" type="number" min="1" max="10" class="{{ $in }}" value="{{ $old('retention', 'years', $v['retention']['years']) }}" aria-describedby="rt-help">
                     @if ($m = $err('retention', 'years'))<p class="field-error" role="alert">{{ $m }}</p>@endif</div>
                 <p id="rt-help" class="small text-muted">From 1 to 10 years. Every night at 3:00 AM, entries older than this are removed, and the removal itself is logged. No one can edit or delete a single entry. Removed entries stay in the backups until those expire (3 months at most).</p>
-                <div><x-button type="submit" variant="primary">Save retention</x-button></div>
+                @include('admin.partials.settings-actions', ['group' => 'retention', 'label' => 'Save retention'])
             </form>
         </x-panel>
     </div>
+
+    {{-- One reset form per section, submitted by its "Reset to default" button. --}}
+    @foreach ($changed as $g)
+        <form id="reset-{{ $g }}" method="POST" action="{{ route('admin.settings.reset', $g) }}" hidden
+            data-confirm="Put {{ \App\Domain\Admin\SystemSettings::TITLES[$g] }} back to the default values? The change is logged.">@csrf</form>
+    @endforeach
 </x-layouts.app>

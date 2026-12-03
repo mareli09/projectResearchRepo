@@ -91,12 +91,87 @@ final class SystemSettings
     }
 
     /**
+     * The value of each group when nothing has been changed: config/tua.php and the server's .env,
+     * the same values the settings seeder starts with. The DPO approval date is a record, not a
+     * preference, so a reset keeps it. The LLM API key is not part of any group.
+     *
+     * @return array<string, mixed>
+     */
+    public static function defaults(string $group): array
+    {
+        return match ($group) {
+            'thresholds' => ['duplicate' => round((float) config('tua.screening.duplicate_threshold'), 2), 'review' => round((float) config('tua.screening.review_threshold'), 2)],
+            'schedule' => ['every' => (string) config('tua.clustering.schedule'), 'after_new_records' => (int) config('tua.clustering.refit_after_records')],
+            'llm' => ['enabled' => true, 'timeout' => (int) config('tua.llm.timeout'), 'rate_per_minute' => (int) config('tua.llm.rate_per_minute'),
+                'model' => (string) (config('tua.llm.model') ?: LlmCredentials::DEFAULT_MODEL), 'dpo_approved_on' => LlmCredentials::dpoApprovedOn()],
+            'files' => ['max_mb' => (int) config('tua.repository.max_file_mb'), 'abstract_word_limit' => (int) config('tua.repository.abstract_word_limit')],
+            'signin' => ['idle_minutes' => (int) config('tua.auth.idle_minutes'), 'login_max_attempts' => (int) config('tua.auth.login_max_attempts')],
+            'recovery' => ['tua_email' => true, 'recovery_email' => (bool) config('tua.features.recovery_email'), 'sms' => (bool) config('tua.features.recovery_sms')],
+            'retention' => ['years' => max(1, intdiv((int) config('activitylog.delete_records_older_than_days'), 365))],
+            default => throw new \InvalidArgumentException("Unknown settings group {$group}"),
+        };
+    }
+
+    /** True when every value of the group equals its default. */
+    public static function isDefault(string $group): bool
+    {
+        $current = self::current($group);
+
+        return collect(self::defaults($group))->every(fn ($v, $k) => ($current[$k] ?? null) == $v);
+    }
+
+    /** The defaults in words, for the "Default:" line under each form. */
+    public static function defaultsText(string $group): string
+    {
+        $d = self::defaults($group);
+        $onOff = fn (bool $on) => $on ? 'on' : 'off';
+
+        return match ($group) {
+            'thresholds' => sprintf('probable duplicate at %.2f, needs review at %.2f', $d['duplicate'], $d['review']),
+            'schedule' => ['semester' => 'every semester', 'month' => 'every month', 'manual' => 'manual only'][$d['every']] ?? $d['every'],
+            'llm' => "suggestions on, {$d['timeout']} s timeout, {$d['rate_per_minute']} requests per minute, model {$d['model']}",
+            'files' => "{$d['max_mb']} MB per file, {$d['abstract_word_limit']}-word abstracts",
+            'signin' => "{$d['idle_minutes']} minutes idle, {$d['login_max_attempts']} failed sign-ins",
+            'recovery' => 'recovery email '.$onOff($d['recovery_email']).', text message '.$onOff($d['sms']),
+            'retention' => $d['years'].' '.($d['years'] === 1 ? 'year' : 'years'),
+            default => '',
+        };
+    }
+
+    /**
+     * Puts a group back to its defaults. Logged like any change, as "reset to default".
+     *
+     * @return array<string, array{old: mixed, new: mixed}>
+     */
+    public static function reset(string $group, User $by): array
+    {
+        return self::save($group, self::defaults($group), $by, 'reset to default');
+    }
+
+    /**
+     * Puts every group back to its defaults. Returns the titles of the groups that changed.
+     *
+     * @return list<string>
+     */
+    public static function resetAll(User $by): array
+    {
+        $changed = [];
+        foreach (array_keys(self::TITLES) as $group) {
+            if (self::reset($group, $by) !== []) {
+                $changed[] = self::TITLES[$group];
+            }
+        }
+
+        return $changed;
+    }
+
+    /**
      * Saves a validated group and logs what changed. Returns the changed fields.
      *
      * @param  array<string, mixed>  $data
      * @return array<string, array{old: mixed, new: mixed}>
      */
-    public static function save(string $group, array $data, User $by): array
+    public static function save(string $group, array $data, User $by, string $verb = 'changed'): array
     {
         $old = self::current($group);
         $new = match ($group) {
@@ -141,7 +216,7 @@ final class SystemSettings
             }
         });
 
-        Audit::record(AuditEvent::SETTING, self::TITLES[$group].' changed: '.implode(', ', array_keys($changes)), null, ['group' => $group], $by,
+        Audit::record(AuditEvent::SETTING, self::TITLES[$group]." {$verb}: ".implode(', ', array_keys($changes)), null, ['group' => $group], $by,
             old: array_map(fn ($c) => $c['old'], $changes), new: array_map(fn ($c) => $c['new'], $changes));
 
         return $changes;
@@ -149,7 +224,7 @@ final class SystemSettings
 
     public static function idleMinutes(): int
     {
-        return (int) Setting::valueOf('session.idle_minutes', config('session.lifetime'));
+        return (int) Setting::valueOf('session.idle_minutes', config('tua.auth.idle_minutes'));
     }
 
     public static function loginMaxAttempts(): int

@@ -48,6 +48,9 @@ return [
         'password_min_length' => 10,
         'login_max_attempts' => 5,
         'login_decay_seconds' => 60,
+        // Default idle timeout. session.lifetime is overwritten at runtime by System settings, so the
+        // "Reset to default" button reads the original value from here.
+        'idle_minutes' => (int) env('SESSION_LIFETIME', 120),
         'recovery_code_minutes' => 10,
         'recovery_code_max_attempts' => 5,
     ],

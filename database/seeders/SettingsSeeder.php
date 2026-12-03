@@ -18,7 +18,7 @@ class SettingsSeeder extends Seeder
             'clustering.schedule' => ['every' => config('tua.clustering.schedule'), 'after_new_records' => config('tua.clustering.refit_after_records')],
             'files.max_mb' => config('tua.repository.max_file_mb'),
             'repository.abstract_word_limit' => config('tua.repository.abstract_word_limit'),
-            'session.idle_minutes' => (int) config('session.lifetime'),
+            'session.idle_minutes' => (int) config('tua.auth.idle_minutes'),
             'auth.login_max_attempts' => config('tua.auth.login_max_attempts'),
             // Administrator switch (System settings). The provider is used only when LLM_ENABLED=true in .env as well.
             'llm.enabled' => true,

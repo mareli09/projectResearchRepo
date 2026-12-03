@@ -249,7 +249,7 @@ The method is explained in §6. In short:
 - **System health:** disk use against the 70 GB, database and file sizes, memory, queue length, failed jobs and emails (with a retry button), the last backup, and the status of the analytics service and the LLM.
 - **Services and security:** a test button for the analytics service, the LLM (it sends a fixed sample text, never repository data) and email, plus recent calls between components and the Data Privacy Officer's approval date.
 - **Users and roles:** search, assign roles (logged), deactivate or reactivate, resend activation, assisted recovery.
-- **System settings:** similarity thresholds (the review threshold must be lower than the duplicate threshold), clustering schedule, file and abstract limits, session timeout, sign-in attempts, the LLM switch, timeout and rate limit. Every change is logged with old and new values, and applies at once.
+- **System settings:** similarity thresholds (the review threshold must be lower than the duplicate threshold), clustering schedule, file and abstract limits, session timeout, sign-in attempts, the LLM switch, timeout and rate limit. Every change is logged with old and new values, and applies at once. Each section shows its default values and can be reset to them (one section, or all at once); a reset is logged the same way.
 - **Backups:**
   - An encrypted (AES-256) daily backup of the database and research files at 2:00 AM.
   - A copy written to a folder outside the server, once the ICT Office provides one.
@@ -518,7 +518,7 @@ In line with the Data Privacy Act of 2012 (RA 10173):
 
 | Check | Result |
 |---|---|
-| Pest tests (Laravel): unit, feature, and FULLTEXT integration tests on committed data | 379 tests, 1,886 assertions, all passing |
+| Pest tests (Laravel): unit, feature, and FULLTEXT integration tests on committed data | 385 tests, 1,928 assertions, all passing |
 | pytest (Python analytics service) | 16 tests passing, including: same text scores 1.0; unrelated text scores below 0.2 |
 | Playwright browser tests | 7 tests on each of desktop Chrome, Pixel 7 and iPhone 14, all passing (one timing race in the recovery test on iPhone was found and fixed in the test). They cover registration (Gmail refused), activation, sign-in, recovery, the full four-step workflow, search, dashboards and export, and theme. Every page is also checked for sideways scrolling and script errors |
 | Larastan level 6 (static analysis) | No errors |

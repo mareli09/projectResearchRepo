@@ -200,6 +200,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/settings', [SettingsController::class, 'edit'])->name('settings');
         Route::post('/settings/llm-key', [LlmKeyController::class, 'store'])->middleware('throttle:6,1')->name('settings.llm-key');
         Route::post('/settings/llm-key/remove', [LlmKeyController::class, 'destroy'])->middleware('throttle:6,1')->name('settings.llm-key.remove');
+        Route::post('/settings/reset-all', [SettingsController::class, 'resetAll'])->name('settings.reset-all');
+        Route::post('/settings/{group}/reset', [SettingsController::class, 'reset'])->name('settings.reset');
         Route::post('/settings/{group}', [SettingsController::class, 'update'])->name('settings.update');
         Route::get('/backups', [BackupController::class, 'index'])->name('backups');
         Route::post('/backups', [BackupController::class, 'store'])->middleware('throttle:6,1')->name('backups.run');
