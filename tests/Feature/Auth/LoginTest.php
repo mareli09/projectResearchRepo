@@ -96,3 +96,12 @@ it('uses a 30-minute idle session', function () {
     expect(config('session.lifetime'))->toBe(30);
     expect(config('session.expire_on_close'))->toBeFalse();
 });
+
+it('offers a show/hide button on the password field', function () {
+    $this->get('/login')->assertOk()
+        ->assertSee('data-reveal="f-password"', false)
+        ->assertSee('aria-label="Show password"', false)
+        ->assertSee('aria-pressed="false"', false);
+    // The email field has no such button.
+    $this->get('/login')->assertDontSee('data-reveal="f-email"', false);
+});

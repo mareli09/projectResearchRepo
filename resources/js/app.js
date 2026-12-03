@@ -3,6 +3,25 @@ import * as echarts from 'echarts';
 
 // Alpine.js ships with Livewire 3; do not import it separately.
 
+/* ---------------- Show/hide password (x-input type="password") ---------------- */
+function setRevealed(button, show) {
+    const input = document.getElementById(button.dataset.reveal);
+    if (!input) return;
+    input.type = show ? 'text' : 'password';
+    button.setAttribute('aria-pressed', show ? 'true' : 'false');
+    const label = button.getAttribute('aria-label').replace(/^(Show|Hide) /, show ? 'Hide ' : 'Show ');
+    button.setAttribute('aria-label', label);
+    button.title = label;
+}
+document.addEventListener('click', (e) => {
+    const button = e.target.closest('[data-reveal]');
+    if (button) setRevealed(button, button.getAttribute('aria-pressed') !== 'true');
+});
+// Hide again before the form is sent, so the browser never stores the password as plain text input.
+document.addEventListener('submit', (e) => {
+    e.target.querySelectorAll('[data-reveal][aria-pressed="true"]').forEach((b) => setRevealed(b, false));
+}, true);
+
 /* ---------------- Toast (CLAUDE.md §15 "toast") ---------------- */
 export function toast(message) {
     const t = document.createElement('div');

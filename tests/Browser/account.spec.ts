@@ -15,7 +15,7 @@ test('register with a TUA email, activate from the email, sign in, then recover 
     await page.getByLabel('College').selectOption(ceis!);
     await page.getByLabel('Program').selectOption({ index: 1 });
     await page.getByLabel('Password', { exact: true }).fill('Tua2026check');
-    await page.getByLabel('Confirm password').fill('Tua2026check');
+    await page.getByLabel('Confirm password', { exact: true }).fill('Tua2026check');
     await page.locator('input[name="privacy"]').check();
     await page.getByRole('button', { name: 'Create account' }).click();
     await expect(page.getByText(/tua\.edu\.ph/).first()).toBeVisible();
@@ -25,7 +25,7 @@ test('register with a TUA email, activate from the email, sign in, then recover 
     const before = logSize();
     await page.getByLabel('TUA email').fill(email);
     await page.getByLabel('Password', { exact: true }).fill('Tua2026check');
-    await page.getByLabel('Confirm password').fill('Tua2026check');
+    await page.getByLabel('Confirm password', { exact: true }).fill('Tua2026check');
     await page.locator('input[name="privacy"]').check();
     await page.getByRole('button', { name: 'Create account' }).click();
     await expect(page).not.toHaveURL(/\/register$/);
@@ -34,6 +34,14 @@ test('register with a TUA email, activate from the email, sign in, then recover 
     await page.goto(link);
     await page.getByRole('button', { name: 'Activate my account' }).click();
     await expect(page.getByText('Your account is active')).toBeVisible();
+
+    // The password field has a show/hide button.
+    await page.goto('/login');
+    await page.getByLabel('Password', { exact: true }).fill('Tua2026check');
+    await page.getByRole('button', { name: 'Show password' }).click();
+    await expect(page.getByLabel('Password', { exact: true })).toHaveAttribute('type', 'text');
+    await page.getByRole('button', { name: 'Hide password' }).click();
+    await expect(page.getByLabel('Password', { exact: true })).toHaveAttribute('type', 'password');
 
     await signIn(page, email, 'Tua2026check');
     await expectNoSideScroll(page);
@@ -51,7 +59,7 @@ test('register with a TUA email, activate from the email, sign in, then recover 
     const code = await fromMailLog(/\b(\d{6})\b/, beforeCode);
     await page.getByLabel('6-digit code').fill(code);
     await page.getByLabel('New password', { exact: true }).fill('Tua2026newpass');
-    await page.getByLabel('Confirm new password').fill('Tua2026newpass');
+    await page.getByLabel('Confirm new password', { exact: true }).fill('Tua2026newpass');
     await page.getByRole('button', { name: 'Set new password' }).click();
     await expect(page).toHaveURL(/login/);
 

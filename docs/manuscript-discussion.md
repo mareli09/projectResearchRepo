@@ -518,7 +518,7 @@ In line with the Data Privacy Act of 2012 (RA 10173):
 
 | Check | Result |
 |---|---|
-| Pest tests (Laravel): unit, feature, and FULLTEXT integration tests on committed data | 378 tests, 1,881 assertions, all passing |
+| Pest tests (Laravel): unit, feature, and FULLTEXT integration tests on committed data | 379 tests, 1,886 assertions, all passing |
 | pytest (Python analytics service) | 16 tests passing, including: same text scores 1.0; unrelated text scores below 0.2 |
 | Playwright browser tests | 7 tests on each of desktop Chrome, Pixel 7 and iPhone 14, all passing (one timing race in the recovery test on iPhone was found and fixed in the test). They cover registration (Gmail refused), activation, sign-in, recovery, the full four-step workflow, search, dashboards and export, and theme. Every page is also checked for sideways scrolling and script errors |
 | Larastan level 6 (static analysis) | No errors |
