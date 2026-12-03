@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Domain\Accounts\SettingsLoginRateLimiter;
+use App\Domain\Admin\LlmCredentials;
 use App\Domain\Admin\SystemSettings;
 use App\Domain\Audit\Listeners\LogAuthEvents;
 use App\Domain\Audit\Listeners\LogSentMail;
@@ -46,14 +47,16 @@ class AppServiceProvider extends ServiceProvider
             retries: (int) config('tua.analytics_service.retries'),
         ));
 
-        // LLM provider (§10): OpenAI when LLM_ENABLED=true, a key is set and the administrator has not
-        // switched suggestions off in Settings. Otherwise the null client, so the TF-IDF fallback is used.
+        // LLM provider (§10): OpenAI when a key is set (by the System administrator in System settings,
+        // or LLM_ENABLED=true and LLM_API_KEY in .env) and suggestions are not switched off in Settings.
+        // Otherwise the null client, so the TF-IDF fallback is used.
         $this->app->singleton(LlmClient::class, function () {
             $allowed = (bool) Setting::valueOf('llm.enabled', true);
-            if (config('tua.llm.enabled') && $allowed && filled(config('tua.llm.api_key')) && in_array(config('tua.llm.provider') ?: 'openai', ['openai'], true)) {
+            $key = LlmCredentials::apiKey();
+            if ($allowed && $key !== null && in_array(config('tua.llm.provider') ?: 'openai', ['openai'], true)) {
                 return new OpenAiLlmClient(
-                    apiKey: (string) config('tua.llm.api_key'),
-                    model: (string) (config('tua.llm.model') ?: 'gpt-4o-mini'),
+                    apiKey: $key,
+                    model: LlmCredentials::model(),
                     timeout: SystemSettings::llmTimeout(),
                     ratePerMinute: SystemSettings::llmRate(),
                 );

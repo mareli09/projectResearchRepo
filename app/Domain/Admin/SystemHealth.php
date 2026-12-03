@@ -70,7 +70,7 @@ final class SystemHealth
 
     public static function llmConfigured(): bool
     {
-        return (bool) config('tua.llm.enabled') && filled(config('tua.llm.api_key')) && SystemSettings::current('llm')['enabled'];
+        return LlmCredentials::apiKey() !== null && SystemSettings::current('llm')['enabled'];
     }
 
     /** @return list<array{name: string, status: string, tone: string, when: string}> waiting and failed jobs, newest first */

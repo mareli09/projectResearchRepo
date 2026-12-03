@@ -6,6 +6,7 @@ use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\Admin\BackupController;
 use App\Http\Controllers\Admin\EvaluatorController;
 use App\Http\Controllers\Admin\HealthController;
+use App\Http\Controllers\Admin\LlmKeyController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AiPerformanceController;
@@ -197,6 +198,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/services/{service}/test', [HealthController::class, 'test'])->where('service', 'analytics|llm|mail')
             ->middleware('throttle:10,1')->name('services.test');
         Route::get('/settings', [SettingsController::class, 'edit'])->name('settings');
+        Route::post('/settings/llm-key', [LlmKeyController::class, 'store'])->middleware('throttle:6,1')->name('settings.llm-key');
+        Route::post('/settings/llm-key/remove', [LlmKeyController::class, 'destroy'])->middleware('throttle:6,1')->name('settings.llm-key.remove');
         Route::post('/settings/{group}', [SettingsController::class, 'update'])->name('settings.update');
         Route::get('/backups', [BackupController::class, 'index'])->name('backups');
         Route::post('/backups', [BackupController::class, 'store'])->middleware('throttle:6,1')->name('backups.run');

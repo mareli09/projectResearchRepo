@@ -68,7 +68,7 @@ Or, from the project root, `php artisan analytics:serve` (also `composer analyti
 
 ### OpenAI key for LLM suggestions (optional)
 
-Without a key, suggestions use the fallback (top TF-IDF terms) and say so. To try the real LLM, edit `.env` yourself. Never paste the key into chat, an issue or a commit:
+Without a key, suggestions use the fallback (top TF-IDF terms) and say so. The System administrator sets the key in **System settings › LLM suggestions › API key** (asks for their password; stored encrypted with `APP_KEY`, shown only as its last 4 characters, never logged). For development, a key in `.env` also works and is used when none is saved in Settings. Never paste the key into chat, an issue or a commit:
 
 ```
 LLM_ENABLED=true
@@ -417,7 +417,7 @@ The four-step workflow now works on the database (`app/Domain/Submissions/Workfl
   - **Send a test email to me.**
   - Each test is logged as `service`.
 - **Recent calls between components** come from the activity log.
-- **DPO approval:** the date comes from `LLM_DPO_APPROVED_ON` in `.env`.
+- **DPO approval:** the date is entered in System settings › LLM suggestions (or `LLM_DPO_APPROVED_ON` in `.env`).
 
 **Theme:**
 - The signed-in pages use the landing page palette:

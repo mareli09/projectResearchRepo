@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Domain\Admin\Backups;
+use App\Domain\Admin\LlmCredentials;
 use App\Domain\Admin\SystemHealth;
 use App\Domain\Audit\Audit;
 use App\Domain\Audit\AuditEvent;
@@ -46,7 +47,8 @@ class HealthController extends Controller
             'llmEnabled' => SystemHealth::llmConfigured(),
             'fields' => config('tua.llm.fields_sent'),
             'mail' => SystemHealth::mail(),
-            'dpo' => config('tua.llm.dpo_approved_on'),
+            'dpo' => LlmCredentials::dpoApprovedOn(),
+            'keySource' => LlmCredentials::source(),
         ]);
     }
 
@@ -72,7 +74,7 @@ class HealthController extends Controller
 
         if ($service === 'llm') {
             if ($llm instanceof NullLlmClient) {
-                return back()->with('status', 'The LLM is turned off (LLM_ENABLED, LLM_API_KEY or the System settings switch), so the top-terms fallback is used.');
+                return back()->with('status', 'The LLM is turned off (no API key saved, or switched off in System settings), so the top-terms fallback is used.');
             }
             // A fixed test text: no repository data is sent.
             $r = $llm->suggestThemeLabel(['library', 'catalog', 'search', 'records'], ['A test of the repository catalog']);

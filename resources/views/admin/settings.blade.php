@@ -48,8 +48,39 @@
                         @if ($m = $err('llm', 'rate_per_minute'))<p class="field-error" role="alert">{{ $m }}</p>@endif</div>
                 </div>
                 <div class="flex flex-col gap-1"><label for="llm-fields" class="font-medium">Fields sent (read-only)</label><input id="llm-fields" class="{{ $in }}" value="{{ implode(', ', str_replace('_', ' ', $fields)) }}" disabled></div>
-                <p class="small text-muted">Fallback when off or unavailable: top TF-IDF terms. The provider and key are set in the server's <span class="mono">.env</span> file, not here. @if (! config('tua.llm.enabled') || ! filled(config('tua.llm.api_key')))They are not set now, so the fallback is always used. @endif</p>
+                <div class="form-grid">
+                    <div class="flex flex-col gap-1"><label for="llm-model" class="font-medium">Model</label><input id="llm-model" name="model" class="{{ $in }} mono" value="{{ $old('llm', 'model', $v['llm']['model']) }}" aria-describedby="llm-model-hint" autocomplete="off" spellcheck="false">
+                        @if ($m = $err('llm', 'model'))<p class="field-error" role="alert">{{ $m }}</p>@else<p id="llm-model-hint" class="text-[13px] text-muted">OpenAI model name, e.g. gpt-4o-mini</p>@endif</div>
+                    <div class="flex flex-col gap-1"><label for="llm-dpo" class="font-medium">Data Privacy Officer approval date</label><input id="llm-dpo" name="dpo_approved_on" type="date" class="{{ $in }}" value="{{ $old('llm', 'dpo_approved_on', $v['llm']['dpo_approved_on']) }}" max="{{ now()->toDateString() }}">
+                        @if ($m = $err('llm', 'dpo_approved_on'))<p class="field-error" role="alert">{{ $m }}</p>@endif</div>
+                </div>
+                <p class="small text-muted">Fallback when off or unavailable: top TF-IDF terms.</p>
                 <div><x-button type="submit" variant="primary">Save LLM settings</x-button></div>
+            </form>
+
+            {{-- API key: write-only. Only its last 4 characters are ever shown; saving or removing it asks for the password. --}}
+            <form method="POST" action="{{ route('admin.settings.llm-key') }}" class="flex flex-col gap-2.5 mt-5 pt-4 border-t border-line" novalidate autocomplete="off">
+                @csrf
+                <h3 class="font-semibold">API key</h3>
+                @if ($llmKey['unreadable'])
+                    <div class="callout callout-bad small" role="alert">A key is saved but can no longer be read, probably because the server's APP_KEY changed (for example after a restore). Paste the key again.</div>
+                @elseif ($llmKey['source'] === 'settings')
+                    <p class="small"><span class="pill pill-ok">Saved</span> A key ending in <span class="mono">{{ $llmKey['hint'] }}</span> is saved here, encrypted.</p>
+                @elseif ($llmKey['source'] === 'env')
+                    <p class="small"><span class="pill pill-info">Server file</span> The key ending in <span class="mono">{{ $llmKey['hint'] }}</span> comes from the server's <span class="mono">.env</span> file. A key saved here replaces it.</p>
+                @else
+                    <p class="small"><span class="pill pill-warn">No key</span> Suggestions use the top-terms fallback until a key is saved.</p>
+                @endif
+                <x-input name="api_key" type="password" bag="llmkey" :label="$llmKey['source'] === 'settings' ? 'New API key (replaces the saved one)' : 'OpenAI API key'"
+                    hint="Starts with sk-. It is stored encrypted, never shown again and never sent to the browser or written to the log." autocomplete="new-password" spellcheck="false" />
+                <x-input name="current_password" type="password" bag="llmkey" label="Your password" hint="Needed to save or remove the key." autocomplete="current-password" />
+                <div class="flex flex-wrap gap-2">
+                    <x-button type="submit" variant="primary">Save key</x-button>
+                    @if ($llmKey['source'] === 'settings' || $llmKey['unreadable'])
+                        <x-button type="submit" variant="bad" formaction="{{ route('admin.settings.llm-key.remove') }}">Remove saved key</x-button>
+                    @endif
+                </div>
+                <p class="small text-muted">After saving, use <a href="{{ route('admin.services') }}">Test connection</a> on Services and security. Use the key only after the Data Privacy Officer approves the service.</p>
             </form>
         </x-panel>
 

@@ -487,7 +487,7 @@ The UI says "Suggestions unavailable, showing top terms".
 **Logging:** every suggestion and the user's action (accepted, edited or rejected) go to `llm_suggestions` and the activity log. The acceptance rates and the coordinators' 1–4 label ratings feed the "AI performance" page (SOP 3.4).
 
 **Privacy:** send only the title, abstract, keywords and cluster terms, never names, emails, files or full text.
-- The key lives in `.env` on the server and is never sent to the browser.
+- The key is entered by the System administrator in System settings (password required) and stored encrypted with `APP_KEY`; a key in `.env` still works as a fallback. It is never sent to the browser, never shown again after saving (only its last 4 characters), and never logged.
 - Use the provider's setting that excludes data from training.
 - The Data Privacy Officer's approval date appears in "Services and security".
 

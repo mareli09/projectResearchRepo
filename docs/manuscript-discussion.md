@@ -518,7 +518,7 @@ In line with the Data Privacy Act of 2012 (RA 10173):
 
 | Check | Result |
 |---|---|
-| Pest tests (Laravel): unit, feature, and FULLTEXT integration tests on committed data | 367 tests, 1,836 assertions, all passing |
+| Pest tests (Laravel): unit, feature, and FULLTEXT integration tests on committed data | 378 tests, 1,881 assertions, all passing |
 | pytest (Python analytics service) | 16 tests passing, including: same text scores 1.0; unrelated text scores below 0.2 |
 | Playwright browser tests | 7 tests on each of desktop Chrome, Pixel 7 and iPhone 14, all passing (one timing race in the recovery test on iPhone was found and fixed in the test). They cover registration (Gmail refused), activation, sign-in, recovery, the full four-step workflow, search, dashboards and export, and theme. Every page is also checked for sideways scrolling and script errors |
 | Larastan level 6 (static analysis) | No errors |
@@ -567,6 +567,7 @@ These are choices made during development. Each should be stated in the methodol
 | 22 | Visual 3 | Colleges by research type; one college's programs by research type when a college or program is chosen | Programs differ per college, so one chart of every program would be unreadable | State under visual 3 |
 | 23 | Log retention | 5 years by default, 1 to 10 in Settings; older entries removed nightly, and the removal logged | RA 10173 asks that personal data be kept no longer than needed | **Confirm the period with the URDC and the DPO** |
 | 24 | Font | Urbanist on every page (text and page titles); IBM Plex Mono kept for IDs and scores | Developer's choice so the signed-in screens match the landing page | Update §15 of the design notes if the manuscript or prototype names IBM Plex |
+| 25 | LLM API key | Entered by the System administrator in System settings (password required), stored encrypted with the app key, shown only as its last 4 characters, never logged; `.env` still works | The System administrator has no access to the server files, so the key had to be manageable in the system | State under M9 System settings and §10 privacy safeguards |
 
 ---
 

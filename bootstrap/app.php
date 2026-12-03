@@ -37,5 +37,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn () => route('dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // Secrets are never flashed back into the session when a form fails validation.
+        $exceptions->dontFlash(['api_key']);
     })->create();

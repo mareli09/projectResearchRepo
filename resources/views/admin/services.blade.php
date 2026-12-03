@@ -18,12 +18,12 @@
         <x-panel title="External LLM service">
             <x-slot:actions>@if ($llmEnabled)<x-pill variant="ok">Turned on</x-pill>@else<x-pill>Turned off</x-pill>@endif</x-slot:actions>
             <ul class="checks">
-                <li><span class="ic">✓</span><span>All calls over HTTPS through the Laravel HTTP client ({{ config('tua.llm.provider') ?: 'no provider set' }}{{ config('tua.llm.model') ? ', '.config('tua.llm.model') : '' }})</span></li>
-                <li><span class="ic">✓</span><span>Service key kept in the server configuration file, never sent to the browser</span></li>
+                <li><span class="ic">✓</span><span>All calls over HTTPS through the Laravel HTTP client ({{ config('tua.llm.provider') ?: 'openai' }}, {{ \App\Domain\Admin\LlmCredentials::model() }})</span></li>
+                <li><span class="ic">✓</span><span>Service key {{ $keySource === 'settings' ? 'saved encrypted in System settings' : ($keySource === 'env' ? 'kept in the server configuration file' : 'not set yet (System settings › LLM suggestions)') }}; never sent to the browser or written to the log</span></li>
                 <li><span class="ic">✓</span><span>Sends only {{ implode(', ', str_replace('_', ' ', $fields)) }}. Never files, full papers or personal data</span></li>
                 <li><span class="ic">✓</span><span>Limited to {{ \App\Domain\Admin\SystemSettings::llmRate() }} requests per minute with an {{ \App\Domain\Admin\SystemSettings::llmTimeout() }}-second timeout; replies are validated and escaped before display</span></li>
                 <li><span class="ic">✓</span><span>Suggestions are never saved without a user’s confirmation; every suggestion and action is logged</span></li>
-                <li><span class="ic {{ $dpo ? '' : 'warn' }}">{{ $dpo ? '✓' : '!' }}</span><span>Data Privacy Officer approval: {{ $dpo ? 'dated '.$dpo : 'not recorded yet (set LLM_DPO_APPROVED_ON in .env when approved)' }}</span></li>
+                <li><span class="ic {{ $dpo ? '' : 'warn' }}">{{ $dpo ? '✓' : '!' }}</span><span>Data Privacy Officer approval: {{ $dpo ? 'dated '.$dpo : 'not recorded yet (System settings › LLM suggestions)' }}</span></li>
             </ul>
             <div class="flex flex-wrap gap-2 mt-2.5">
                 <form method="POST" action="{{ route('admin.services.test', 'llm') }}">@csrf<x-button type="submit" size="sm">Test connection</x-button></form>

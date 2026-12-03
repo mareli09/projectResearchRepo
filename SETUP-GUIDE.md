@@ -111,21 +111,23 @@ Leave everything else as it is. In particular:
 
 ### Turning on the LLM (optional)
 
-The OpenAI API key goes **only in the `.env` file** in the project folder, never in code, Git or a chat. Open `.env` and change these lines:
+The System administrator sets the OpenAI API key **inside the system**. Nobody needs to open `.env`.
 
-```
-LLM_ENABLED=true
-LLM_PROVIDER=openai
-LLM_API_KEY=sk-...your key...
-LLM_MODEL=gpt-4o-mini
-```
+1. Sign in as **paolo.reyes@tua.edu.ph** (System administrator).
+2. Open **System settings** and scroll to **LLM suggestions**.
+3. Under **API key**, paste the key (it starts with `sk-`), type your own password, and click **Save key**.
+4. In the same panel, tick **Use the LLM for metadata and theme-label suggestions**, check the **Model** (default `gpt-4o-mini`), and click **Save LLM settings**.
+5. Open **Services and security**. The LLM panel should say **Turned on**. Click **Test connection** (it sends a fixed sample text, not repository data).
 
-Then run `php artisan config:clear` and restart `composer dev`. To check it worked, sign in as the System administrator and open **Services and security**. The LLM panel should say **Turned on**; click **Test connection** (it sends a fixed sample text, not repository data). If the key is wrong or OpenAI does not answer within 8 seconds, the page shows "Suggestions unavailable, showing top terms" and the app keeps working.
+How the key is protected:
+- It is stored **encrypted** in the database with the app's `APP_KEY`. After saving, the page shows only its last 4 characters. It is never sent to the browser and never written to the activity log; the log records only who saved or removed it.
+- Saving or removing it needs the administrator's password. Only the System administrator role can see this form.
+- If the key is wrong or OpenAI does not answer within 8 seconds, users see "Suggestions unavailable, showing top terms" and the app keeps working.
+- Only the title, abstract, keywords and cluster terms go to OpenAI.
+- The saved key is in the database, so it is **not** in the shared folder unless you also share a database export. If the `APP_KEY` in `.env` changes, the saved key can no longer be read; the page says so, and you paste it again.
+- Before real use at TUA, the Data Privacy Officer must approve the service. Enter the approval date in the same panel.
 
-- The key stays on the server and is never sent to the browser. Only the title, abstract, keywords and cluster terms go to OpenAI.
-- The System administrator can still switch suggestions off in **System settings** without touching `.env`.
-- `.env` is not in Git. **If you share this folder, delete your key from `.env` first**, or leave `.env` out (see section 2).
-- Before real use at TUA, the Data Privacy Officer must approve the service. Put the approval date in `LLM_DPO_APPROVED_ON=`.
+A key in `.env` (`LLM_ENABLED=true`, `LLM_API_KEY=sk-...`) still works for developers. A key saved in System settings takes its place.
 
 ---
 

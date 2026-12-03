@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Domain\Admin\LlmCredentials;
 use App\Domain\Admin\SystemSettings;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
@@ -16,6 +17,7 @@ class SettingsController extends Controller
         return view('admin.settings', [
             'values' => collect(array_keys(SystemSettings::TITLES))->mapWithKeys(fn ($g) => [$g => SystemSettings::current($g)])->all(),
             'fields' => config('tua.llm.fields_sent'),
+            'llmKey' => ['source' => LlmCredentials::source(), 'hint' => LlmCredentials::hint(), 'unreadable' => LlmCredentials::unreadable()],
             'recoveryBuilt' => ['recovery_email' => (bool) config('tua.features.recovery_email'), 'sms' => (bool) config('tua.features.recovery_sms')],
         ]);
     }

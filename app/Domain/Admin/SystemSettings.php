@@ -31,6 +31,8 @@ final class SystemSettings
                 'enabled' => ['boolean'],
                 'timeout' => ['required', 'integer', 'between:2,30'],
                 'rate_per_minute' => ['required', 'integer', 'between:1,600'],
+                'model' => ['nullable', 'string', 'regex:/^[a-z0-9][a-z0-9.\-]{1,60}$/'],
+                'dpo_approved_on' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
             ],
             'files' => [
                 'max_mb' => ['required', 'integer', 'between:1,100'],
@@ -53,7 +55,11 @@ final class SystemSettings
     /** @return array<string, string> */
     public static function messages(): array
     {
-        return ['review.lt' => 'The review threshold must be lower than the duplicate threshold.'];
+        return [
+            'review.lt' => 'The review threshold must be lower than the duplicate threshold.',
+            'model.regex' => 'Enter a model name like gpt-4o-mini.',
+            'dpo_approved_on.before_or_equal' => 'The approval date cannot be in the future.',
+        ];
     }
 
     public const TITLES = [
@@ -72,7 +78,8 @@ final class SystemSettings
         return match ($group) {
             'thresholds' => (array) Setting::valueOf('screening.thresholds', ['duplicate' => config('tua.screening.duplicate_threshold'), 'review' => config('tua.screening.review_threshold')]),
             'schedule' => (array) Setting::valueOf('clustering.schedule', ['every' => config('tua.clustering.schedule'), 'after_new_records' => config('tua.clustering.refit_after_records')]),
-            'llm' => ['enabled' => (bool) Setting::valueOf('llm.enabled', true), 'timeout' => self::llmTimeout(), 'rate_per_minute' => self::llmRate()],
+            'llm' => ['enabled' => (bool) Setting::valueOf('llm.enabled', true), 'timeout' => self::llmTimeout(), 'rate_per_minute' => self::llmRate(),
+                'model' => LlmCredentials::model(), 'dpo_approved_on' => LlmCredentials::dpoApprovedOn()],
             'files' => ['max_mb' => (int) Setting::valueOf('files.max_mb', config('tua.repository.max_file_mb')),
                 'abstract_word_limit' => (int) Setting::valueOf('repository.abstract_word_limit', config('tua.repository.abstract_word_limit'))],
             'signin' => ['idle_minutes' => self::idleMinutes(), 'login_max_attempts' => self::loginMaxAttempts()],
@@ -95,7 +102,9 @@ final class SystemSettings
         $new = match ($group) {
             'thresholds' => ['duplicate' => round((float) $data['duplicate'], 2), 'review' => round((float) $data['review'], 2)],
             'schedule' => ['every' => (string) $data['every'], 'after_new_records' => (int) $data['after_new_records']],
-            'llm' => ['enabled' => (bool) ($data['enabled'] ?? false), 'timeout' => (int) $data['timeout'], 'rate_per_minute' => (int) $data['rate_per_minute']],
+            'llm' => ['enabled' => (bool) ($data['enabled'] ?? false), 'timeout' => (int) $data['timeout'], 'rate_per_minute' => (int) $data['rate_per_minute'],
+                'model' => ($data['model'] ?? null) ?: $old['model'],
+                'dpo_approved_on' => array_key_exists('dpo_approved_on', $data) ? ($data['dpo_approved_on'] ?: null) : $old['dpo_approved_on']],
             'files' => ['max_mb' => (int) $data['max_mb'], 'abstract_word_limit' => (int) $data['abstract_word_limit']],
             'signin' => ['idle_minutes' => (int) $data['idle_minutes'], 'login_max_attempts' => (int) $data['login_max_attempts']],
             'recovery' => ['tua_email' => true, 'recovery_email' => (bool) ($data['recovery_email'] ?? false), 'sms' => (bool) ($data['sms'] ?? false)],
@@ -117,14 +126,18 @@ final class SystemSettings
             $rows = match ($group) {
                 'thresholds' => ['screening.thresholds' => $new],
                 'schedule' => ['clustering.schedule' => $new],
-                'llm' => ['llm.enabled' => $new['enabled'], 'llm.timeout' => $new['timeout'], 'llm.rate_per_minute' => $new['rate_per_minute']],
+                'llm' => ['llm.enabled' => $new['enabled'], 'llm.timeout' => $new['timeout'], 'llm.rate_per_minute' => $new['rate_per_minute'],
+                    'llm.model' => $new['model'], 'llm.dpo_approved_on' => $new['dpo_approved_on']],
                 'files' => ['files.max_mb' => $new['max_mb'], 'repository.abstract_word_limit' => $new['abstract_word_limit']],
                 'signin' => ['session.idle_minutes' => $new['idle_minutes'], 'auth.login_max_attempts' => $new['login_max_attempts']],
                 'recovery' => ['recovery.channels' => $new],
                 'retention' => ['audit.retention_years' => $new['years']],
             };
             foreach ($rows as $key => $value) {
-                Setting::updateOrCreate(['key' => $key], ['value' => $value]);
+                // An emptied optional field (e.g. no DPO date yet) removes the row.
+                $value === null
+                    ? Setting::query()->whereKey($key)->delete()
+                    : Setting::updateOrCreate(['key' => $key], ['value' => $value]);
             }
         });
 
