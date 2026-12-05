@@ -63,7 +63,11 @@ cd projectResearchRepo
 ```
 Ask the owner to add your GitHub account if the repository is private.
 
-**B. From a shared or copied folder**
+**B. From the zip file (for example from Google Drive)**
+
+Unzip `tua-research-repository.zip`, for example into `C:\Projects`. You get a folder named `projectresearchrepo`. The zip was made from the saved project files only (`git archive`), so everything in the list below is already left out. Continue with step 3.
+
+**C. From a shared or copied folder**
 
 The person sharing should leave out these folders and files. Some are large, one holds secret keys, and some only work on the computer that made them:
 
@@ -74,6 +78,7 @@ The person sharing should leave out these folders and files. Some are large, one
 | `analytics/.venv/`, `analytics/models/` | Only works on the computer that made it; rebuilt in step 5 |
 | `storage/logs/`, `storage/app/research/`, `storage/app/backups/` | Logs, uploaded files and backups from the other computer |
 | `demo-uploads/`, `test-results/`, `tests/Browser/.fixtures/` | Test files |
+| `public/hot`, `public/build/` | `hot` exists only while the sharer runs `composer dev` and makes every page load without its design on another computer; `build` is remade in step 6 |
 
 Put the folder somewhere simple, for example `C:\Projects\projectResearchRepo`. All commands below are run **inside that folder**.
 
